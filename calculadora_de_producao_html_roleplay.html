@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Produção - Roleplay (Acesso Restrito)</title>
+  <style>
+    :root{
+      --gold: #f1c40f;
+      --bg-alpha: 0.85;
+    }
+    html,body{height:100%;}
+    body {
+      background: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABTMAAAYACAIAAAAlqksGAAAQAElEQVR4AeydCZtlRbG1u1tFJhkbaGYaEGiQUeZBQL16fb57//9fuQLC93YtWERHDjv3dM6p6upnGa6MWDFknl3tydqo137/y5977/wj9z1nf34X/pw57jBSTto7cs4Wky') no-repeat center center fixed;
+      background-size: cover;
+      background-color: #000;
+      color: #fff;
+      font-family: Arial, Helvetica, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0;
+      position: relative;
+    }
+
+    body::before{
+      content:"";
+      position:absolute;inset:0;
+      background: rgba(0,0,0,0.55);
+      z-index:0;
+    }
+
+    .login-container, .calc-container{
+      z-index:1;
+      background: rgba(12,12,12,var(--bg-alpha));
+      padding: 56px 64px;
+      border-radius: 18px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.8);
+      text-align: center;
+      width: 720px; max-width: calc(100% - 40px);
+      transition: all .45s ease;
+    }
+
+    h2{font-size:36px;margin:0 0 12px;color:var(--gold);text-shadow:0 0 12px var(--gold),0 0 22px #000}
+    p.lead{margin:6px 0 18px;font-size:20px;color:#ddd}
+
+    input[type=password], input[type=number]{
+      width:100%;
+      padding:18px 16px;
+      font-size:20px;
+      border-radius:12px;
+      border: none;
+      background: rgba(255,255,255,0.06);
+      color: #fff;
+      box-sizing: border-box;
+    }
+
+    button {
+      display:inline-block;
+      margin-top:18px;
+      padding:16px 28px;
+      font-size:20px;
+      border-radius:12px;
+      border:none;
+      cursor:pointer;
+      background:var(--gold);
+      color:#000;
+      font-weight:700;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.6);
+      transition: transform .12s ease, box-shadow .12s ease;
+    }
+
+    button:active{transform: translateY(2px);}
+    button:hover{box-shadow: 0 10px 30px rgba(0,0,0,0.65)}
+
+    .resultado{margin-top:22px;font-size:22px;color:#fff;text-align:left;white-space:pre-line}
+    .resultado p{margin:8px 0}
+
+    .assinatura{
+      position: absolute;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size:36px;
+      font-family: 'Brush Script MT', cursive;
+      font-weight:700;
+      color:var(--gold);
+      text-shadow: 0 0 18px var(--gold), 0 0 36px #000;
+      z-index:2;
+    }
+
+    @media(max-width:820px){
+      .login-container, .calc-container{padding:28px 26px;width:92%;}
+      h2{font-size:28px}
+      input[type=password], input[type=number]{padding:14px;font-size:18px}
+      button{padding:14px 22px;font-size:18px}
+      .assinatura{font-size:28px}
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container" id="login">
+    <h2>🔒 Acesso Restrito</h2>
+    <p class="lead">Digite a senha da sua facção para continuar</p>
+    <input type="password" id="senha" placeholder="Senha...">
+    <div style="height:8px"></div>
+    <button onclick="verificarSenha()">Entrar</button>
+    <p id="erro" style="color:#ff6b6b;margin-top:12px;font-size:18px;"></p>
+  </div>
+
+  <div class="calc-container" id="calc" style="display:none;">
+    <h2>Calculadora de Produção</h2>
+    <p class="lead">Escolha o modo de cálculo:</p>
+    <button onclick="alternarModo('unidades')">Por Quantidade de Cocaína</button>
+    <button onclick="alternarModo('insumos')">Por Insumos</button>
+    <div id="modo-unidades" style="margin-top:20px;">
+      <input type="number" id="quantidade" placeholder="Quantidade..." min="1">
+      <button onclick="calcularUnidades()">Calcular</button>
+    </div>
+    <div id="modo-insumos" style="display:none;margin-top:20px;">
+      <input type="number" id="pino" placeholder="Quantidade de Pinos" min="0">
+      <input type="number" id="pasta" placeholder="Quantidade de Pastas" min="0">
+      <input type="number" id="cloridrato" placeholder="Quantidade de Cloridrato" min="0">
+      <button onclick="calcularInsumos()">Calcular</button>
+    </div>
+    <div id="resultado" class="resultado"></div>
+    <button id="copiarBtn" style="display:none;" onclick="copiarResultado()">Copiar Resultado</button>
+  </div>
+
+  <div class="assinatura">By Sales</div>
+
+  <script>
+    const senhaCorreta = "fx277";
+
+    function verificarSenha(){
+      const s = document.getElementById('senha').value;
+      const erro = document.getElementById('erro');
+      erro.textContent = '';
+      if(s === senhaCorreta){
+        document.getElementById('login').style.display = 'none';
+        document.getElementById('calc').style.display = 'block';
+      } else {
+        erro.textContent = 'Senha incorreta!';
+      }
+    }
+
+    function alternarModo(modo){
+      document.getElementById('modo-unidades').style.display = modo === 'unidades' ? 'block' : 'none';
+      document.getElementById('modo-insumos').style.display = modo === 'insumos' ? 'block' : 'none';
+      document.getElementById('resultado').innerHTML = '';
+      document.getElementById('copiarBtn').style.display = 'none';
+    }
+
+    function calcularUnidades(){
+      const q = parseInt(document.getElementById('quantidade').value,10);
+      const res = document.getElementById('resultado');
+      if(isNaN(q) || q <= 0){ res.innerHTML = '<div style="color:#ff6b6b">Digite um número válido.</div>'; return; }
+      const pino = q * 4;
+      const pasta = q * 3;
+      const clor = q * 3;
+      res.innerHTML = `Para produzir ${q} unidade(s):\n- Pino necessário: ${pino}\n- Pasta necessária: ${pasta}\n- Cloridrato necessário: ${clor}`;
+      document.getElementById('copiarBtn').style.display = 'inline-block';
+    }
+
+    function calcularInsumos(){
+      const pino = parseInt(document.getElementById('pino').value,10) || 0;
+      const pasta = parseInt(document.getElementById('pasta').value,10) || 0;
+      const clor = parseInt(document.getElementById('cloridrato').value,10) || 0;
+      const res = document.getElementById('resultado');
+      if(pino<=0||pasta<=0||clor<=0){res.innerHTML='<div style="color:#ff6b6b">Preencha todos os campos corretamente.</div>';return;}
+      const maxCoca = Math.min(Math.floor(pino/4), Math.floor(pasta/3), Math.floor(clor/3));
+      const sobraPino = pino - (maxCoca*4);
+      const sobraPasta = pasta - (maxCoca*3);
+      const sobraClor = clor - (maxCoca*3);
+      res.innerHTML = `Com os insumos informados:\n- Você pode produzir ${maxCoca} unidade(s).\n- Sobra de Pino: ${sobraPino}\n- Sobra de Pasta: ${sobraPasta}\n- Sobra de Cloridrato: ${sobraClor}`;
+      document.getElementById('copiarBtn').style.display = 'inline-block';
+    }
+
+    function copiarResultado(){
+      const texto = document.getElementById('resultado').innerText;
+      navigator.clipboard.writeText(texto).then(()=>{
+        alert('Resultado copiado para a área de transferência!');
+      });
+    }
+
+    document.addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter'){
+        if(document.getElementById('login').style.display !== 'none') verificarSenha();
+      }
+    });
+  </script>
+</body>
+</html>
